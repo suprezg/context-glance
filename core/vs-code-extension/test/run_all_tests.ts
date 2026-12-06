@@ -5,6 +5,8 @@
 
 import { runThemeCalculatorTests } from './themecalculator.test';
 import { runMarkdownRendererTests } from './markdownrenderer.test';
+import { runTabViewTests } from './tabview.test';
+import { runSettingsViewerTests } from './settingsviewer.test';
 import { runTestSuite } from './indexer_search.test';
 
 /**
@@ -18,6 +20,8 @@ async function main(): Promise<void> {
     try {
         await runThemeCalculatorTests();
         await runMarkdownRendererTests();
+        await runTabViewTests();
+        await runSettingsViewerTests();
         await runTestSuite();
 
         console.log('====================================================');

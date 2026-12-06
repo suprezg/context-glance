@@ -18,6 +18,38 @@
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Context Glance",
+      "properties": {
+        "contextGlance.theme": {
+          "type": "string",
+          "default": "dark",
+          "enum": [
+            "dark",
+            "light",
+            "custom"
+          ],
+          "description": "Active color theme for Context Glance."
+        },
+        "contextGlance.customTheme": {
+          "type": "object",
+          "default": {
+            "background": "#121012",
+            "foreground": "#C7BEAF",
+            "accent": "#FF2A4D"
+          },
+          "description": "Custom color palette definition."
+        },
+        "contextGlance.scanDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Monitored documentation directories."
+        }
+      }
+    },
     "commands": [
       {
         "command": "context-glance.openTab",

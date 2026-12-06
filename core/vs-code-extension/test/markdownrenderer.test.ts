@@ -58,6 +58,66 @@ export async function runMarkdownRendererTests(): Promise<void> {
     assert.ok(detailsHtml.includes('<summary>Click to view</summary>'), 'Must preserve <summary> tag');
     console.log('✓ Details and summary tags preserved and rendered.');
 
+    // Test 7: Code block inside details block (with and without blank lines) renders with syntax highlighting
+    const detailsCodeMd = '<details>\n<summary>Rust Code</summary>\n```rust\nfn main() {\n    println!("hello");\n}\n```\n</details>';
+    const detailsCodeHtml = await renderMarkdown(detailsCodeMd);
+    assert.ok(detailsCodeHtml.includes('<details>'), 'Must contain <details> tag');
+    assert.ok(detailsCodeHtml.includes('<summary>Rust Code</summary>'), 'Must contain <summary> tag');
+    assert.ok(detailsCodeHtml.includes('code-block-wrapper'), 'Code block inside details must have code-block-wrapper');
+    assert.ok(detailsCodeHtml.includes('code-block-target'), 'Code block inside details must be code-block-target');
+    assert.ok(detailsCodeHtml.includes('shiki'), 'Code block inside details must use Shiki highlighting');
+    assert.ok(detailsCodeHtml.includes('fn</span>'), 'Must highlight Rust keywords inside details');
+    console.log('✓ Code block inside details block rendered with Rust syntax highlighting.');
+
+    // Test 8: Code block nested inside list item
+    const listCodeMd = '1. First item\n   - Nested item\n     ```rust\n     fn inside_list() -> i32 { 42 }\n     ```\n2. Second item';
+    const listCodeHtml = await renderMarkdown(listCodeMd);
+    assert.ok(listCodeHtml.includes('code-block-wrapper'), 'Code block inside list must have code-block-wrapper');
+    assert.ok(listCodeHtml.includes('code-block-target'), 'Code block inside list must be code-block-target');
+    assert.ok(listCodeHtml.includes('inside_list'), 'Must render code content inside list item');
+    assert.ok(listCodeHtml.includes('fn</span>'), 'Must highlight keywords in code nested inside list item');
+    console.log('✓ Code block nested inside list item rendered with syntax highlighting.');
+
+    // Test 9: Code block without language tag defaults to plain text
+    const plainCodeMd = '```\nplain text content\nno language\n```';
+    const plainCodeHtml = await renderMarkdown(plainCodeMd);
+    assert.ok(plainCodeHtml.includes('code-block-wrapper'), 'Plain code block must have code-block-wrapper');
+    assert.ok(plainCodeHtml.includes('code-block-target'), 'Plain code block must be code-block-target');
+    assert.ok(plainCodeHtml.includes('plain text content'), 'Must render plain text content');
+    console.log('✓ Code block without language defaults to plain text inside code-block-wrapper.');
+
+    // Test 10: Common language aliases (rs, py, ts, sh)
+    const aliasMd = '```rs\nlet val: u32 = 100;\n```';
+    const aliasHtml = await renderMarkdown(aliasMd);
+    assert.ok(aliasHtml.includes('code-block-wrapper'), 'Alias rs must have code-block-wrapper');
+    assert.ok(aliasHtml.includes('let</span>'), 'Alias rs must highlight let keyword using Rust grammar');
+    console.log('✓ Language alias rs resolved and highlighted with Rust grammar.');
+
+    // Test 11: Unicode emojis (⭐, ⚡, 🚀, 🔥) and color presentation wrapping
+    const emojiMd = `# Overview ⭐ and ⚡
+
+Here is a list:
+- Point with ⚡ and ⭐
+- Rocket 🚀
+<details>
+<summary>Details with ⭐ and ⚡</summary>
+Inner details with 🔥
+</details>
+
+\`\`\`rust
+// Code block must remain untouched
+let emoji_code = "⭐ ⚡";
+\`\`\`
+`;
+    const emojiHtml = await renderMarkdown(emojiMd);
+    assert.ok(emojiHtml.includes('glance-emoji'), 'HTML must contain glance-emoji wrapped spans');
+    assert.ok(emojiHtml.includes('<span class="glance-emoji">⭐️</span>'), 'Unicode ⭐ must render as glance-emoji star with VS16');
+    assert.ok(emojiHtml.includes('<span class="glance-emoji">⚡️</span>'), 'Unicode ⚡ must render as glance-emoji lightning with VS16');
+    assert.ok(emojiHtml.includes('<span class="glance-emoji">🚀</span>'), 'Rocket emoji must be wrapped in glance-emoji');
+    assert.ok(emojiHtml.includes('<summary>Details with <span class="glance-emoji">⭐️</span> and <span class="glance-emoji">⚡️</span></summary>'), 'Summary tag must render color emojis');
+    assert.ok(emojiHtml.includes('let emoji_code = &quot;⭐ ⚡&quot;;'), 'Code blocks must NOT have emojis wrapped in html tags');
+    console.log('✓ Unicode emojis, details summaries, and color presentation verified.');
+
     console.log('✓ All Markdown Renderer tests passed successfully!\n');
 }
 

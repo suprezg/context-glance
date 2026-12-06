@@ -41,8 +41,10 @@ The second objective is 100% keyboard-driven navigation. Navigating and referenc
 - **100% Keyboard-Driven Vim-Style Navigation**: Complete hands-on-keyboard experience where searching, block navigation, clipboard yanking, tab switching, and closing are all performed through keyboard keys.
 - **Multiple Directory Support**: Connect and index multiple documentation folders and knowledge base repositories concurrently.
 - **Rich Media Support**: Full Markdown rendering along with safe HTML tags (`<u>`, `<b>`, `<i>`, `<details>`, `<summary>`), offline Mermaid architecture diagrams, LaTeX/KaTeX mathematical equations, tables, blockquotes, and lists.
-- **2D Flat Minimal Uncluttered UI**: Clean, distraction-free 2D interface with zero artificial elevations, featuring two pre-configured themes (Dark and Light) alongside an automated custom theme calculator that derives balanced palettes from your chosen base colors.
+- **2D Flat Minimal Uncluttered UI**: Clean, distraction-free 2D interface with zero artificial elevations, smooth scroll animations, and clear active-block visibility using a non-shifting left accent indicator.
+- **Theme Management & Live Preview**: Includes 10 pre-configured theme presets (**Dark Theme**, **Light Theme**, **Catppuccin**, **Nord**, **Dracula**, **Tokyo Night**, **Gruvbox**, **GitHub Dark**, **GitHub Light**, and **Solarized Light**), alongside an automated custom theme maker that calculates and derives balanced palettes from your chosen base shades—complete with an always-visible Live Preview.
 - **In-Tab Search Modal**: Fast search overlay embedded within the tab view, providing real-time keyword highlighting, keyboard arrow navigation, and instant document selection.
+- **In-Document Search (`f`)**: Fast keyboard-driven text search within the currently open document, featuring live match highlighting, a match counter, automatic unfolding of collapsed `<details>` or list items containing matches, and `Enter` / `Shift+Enter` match cycling.
 
 ### Non Functional
 

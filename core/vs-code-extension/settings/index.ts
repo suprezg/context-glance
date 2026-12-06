@@ -4,4 +4,5 @@
 // ============================================================================
 
 export * from './themecalculator';
+export * from './settingstemplate';
 export * from './settingsviewer';

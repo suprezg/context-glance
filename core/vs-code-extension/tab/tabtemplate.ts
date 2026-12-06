@@ -22,6 +22,8 @@ export interface TabTemplateOptions {
     initialQuery: string;
     mermaidUri?: vscode.Uri;
     katexCssUri?: vscode.Uri;
+    interFontUri?: vscode.Uri;
+    emojiFontUri?: vscode.Uri;
 }
 
 /**
@@ -29,7 +31,10 @@ export interface TabTemplateOptions {
  */
 export function buildTabHtml(options: TabTemplateOptions): string {
     const safeTitle = (options.title || 'Reference Guide').replace(/["\\]/g, '\\$&');
-    const styles = buildTabStyles(options.palette);
+    const styles = buildTabStyles(options.palette, 13.5, {
+        interFontUri: options.interFontUri ? options.interFontUri.toString() : undefined,
+        emojiFontUri: options.emojiFontUri ? options.emojiFontUri.toString() : undefined
+    });
     const script = buildTabScript({
         theme: options.theme,
         safeTitle,
@@ -83,6 +88,25 @@ ${styles}
         <div class="too-small-sub">Requires minimum width of 640px. Press <kbd>q</kbd> to close</div>
     </div>
 
+    <!-- In-Page Find Bar (f) -->
+    <div id="find-widget" class="find-widget" style="display: none;">
+        <div class="find-input-wrapper">
+            <input id="find-input" class="find-input" type="text" placeholder="Find in document..." autocomplete="off" spellcheck="false" />
+            <span id="find-counter" class="find-counter">0/0</span>
+        </div>
+        <div class="find-nav-buttons">
+            <button id="find-prev-btn" class="find-btn" title="Previous match (Shift+Enter)">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 3.5l5 5-1.4 1.4L8 6.3 4.4 9.9 3 8.5z"/></svg>
+            </button>
+            <button id="find-next-btn" class="find-btn" title="Next match (Enter)">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12.5l-5-5 1.4-1.4L8 9.7l3.6-3.6 1.4 1.4z"/></svg>
+            </button>
+            <button id="find-close-btn" class="find-btn find-close-btn" title="Close find (Esc)">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.3 3L8 6.7 11.7 3l1.3 1.3L9.3 8l3.7 3.7-1.3 1.3L8 9.3 4.3 13 3 11.7 6.7 8 3 4.3z"/></svg>
+            </button>
+        </div>
+    </div>
+
     <!-- In-Tab Notion-Style Search Modal Overlay -->
     <div id="search-modal-backdrop" class="search-modal-backdrop">
         <div class="search-modal" role="dialog" aria-modal="true">
@@ -111,14 +135,16 @@ ${styles}
             </div>
             <div class="help-modal-body">
                 <div class="help-grid">
-                    <div class="help-row"><span>Next Content Block</span><span><kbd>j</kbd> / <kbd>↓</kbd></span></div>
-                    <div class="help-row"><span>Previous Content Block</span><span><kbd>k</kbd> / <kbd>↑</kbd></span></div>
+                    <div class="help-row"><span>Next Content Block</span><span><kbd>j</kbd></span></div>
+                    <div class="help-row"><span>Previous Content Block</span><span><kbd>k</kbd></span></div>
+                    <div class="help-row"><span>Scroll View Down / Up</span><span><kbd>↓</kbd> / <kbd>↑</kbd></span></div>
                     <div class="help-row"><span>First Content Block</span><span><kbd>t</kbd></span></div>
                     <div class="help-row"><span>Last Content Block</span><span><kbd>b</kbd></span></div>
                     <div class="help-row"><span>Next Code/Math Block</span><span><kbd>n</kbd></span></div>
                     <div class="help-row"><span>Previous Code/Math Block</span><span><kbd>p</kbd></span></div>
                     <div class="help-row"><span>Yank Code/Math to Clipboard</span><span><kbd>y</kbd></span></div>
-                    <div class="help-row"><span>Toggle Details/Summary Block</span><span><kbd>Space</kbd></span></div>
+                    <div class="help-row"><span>Toggle Details / List Traversal</span><span><kbd>Space</kbd></span></div>
+                    <div class="help-row"><span>Find in Current Document</span><span><kbd>f</kbd></span></div>
                     <div class="help-row"><span>Search Documentation</span><span><kbd>s</kbd></span></div>
                     <div class="help-row"><span>Next Document Tab</span><span><kbd>d</kbd></span></div>
                     <div class="help-row"><span>Previous Document Tab</span><span><kbd>a</kbd></span></div>
