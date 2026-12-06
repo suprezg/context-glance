@@ -22,14 +22,17 @@ export async function runMarkdownRendererTests(): Promise<void> {
     assert.ok(basicHtml.includes('<p>This is a simple paragraph.</p>'), 'Output must include paragraph');
     console.log('✓ Basic markdown headers and paragraphs rendered.');
 
-    // Test 2: Code block with Shiki syntax highlighting and raw code data attribute
+    // Test 2: Code block with Shiki dual-theme syntax highlighting and raw code data attribute
     const codeMd = '```typescript\nconst greeting: string = "hello world";\n```';
     const codeHtml = await renderMarkdown(codeMd);
     assert.ok(codeHtml.includes('code-block-wrapper'), 'Must wrap code block in code-block-wrapper');
     assert.ok(codeHtml.includes('code-block-target'), 'Must tag code block as navigation/yank target');
     assert.ok(codeHtml.includes('data-raw-code='), 'Must store raw code data attribute for clipboard yank');
     assert.ok(codeHtml.includes('shiki'), 'Must use Shiki syntax highlighting class');
-    console.log('✓ Code block rendered with Shiki syntax highlighting and yank attribute.');
+    assert.ok(codeHtml.includes('github-light') && codeHtml.includes('github-dark'), 'Must include both light and dark Shiki themes');
+    assert.ok(codeHtml.includes('--shiki-dark:'), 'Must include --shiki-dark CSS variable for dynamic dark/light switching');
+    assert.ok(codeHtml.includes('var(--text-color)'), 'Neutral code tokens must adapt to theme --text-color');
+    console.log('✓ Code block rendered with dual-theme Shiki syntax highlighting and yank attribute.');
 
     // Test 3: Inline KaTeX math
     const inlineMathMd = 'Here is an inline formula: $E = mc^2$.';
@@ -84,6 +87,7 @@ export async function runMarkdownRendererTests(): Promise<void> {
     assert.ok(plainCodeHtml.includes('code-block-wrapper'), 'Plain code block must have code-block-wrapper');
     assert.ok(plainCodeHtml.includes('code-block-target'), 'Plain code block must be code-block-target');
     assert.ok(plainCodeHtml.includes('plain text content'), 'Must render plain text content');
+    assert.ok(!plainCodeHtml.includes('background-color:#181518'), 'Plain code block must not hardcode dark inline background');
     console.log('✓ Code block without language defaults to plain text inside code-block-wrapper.');
 
     // Test 10: Common language aliases (rs, py, ts, sh)

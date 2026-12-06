@@ -40,6 +40,8 @@ export async function runTabViewTests(): Promise<void> {
     assert.ok(!styles.includes('var(--vscode-font-family'), 'Must not rely on VS Code injected font family');
     assert.ok(!styles.includes('var(--vscode-editor-font-family'), 'Must not rely on VS Code injected editor font family');
     assert.ok(styles.includes('.code-block-wrapper.glance-active-block pre.shiki'), 'Must highlight active code block border');
+    assert.ok(styles.includes('pre.shiki code'), 'Must reset VS Code default code background inside pre.shiki blocks');
+    assert.ok(styles.includes('background-color: transparent !important;'), 'Code inside pre must have transparent background so it does not look selected');
     assert.ok(!styles.includes('margin-left: -12px'), 'Must not have -12px margin shift causing popping');
     assert.ok(!styles.includes('padding-left: 10px !important'), 'Must not override padding causing layout shift');
     assert.ok(styles.includes('padding: 24px 32px 60vh 32px;'), 'Must have 60vh bottom padding to allow all blocks to scroll to top position');
@@ -145,6 +147,25 @@ export async function runTabViewTests(): Promise<void> {
     assert.ok(offlineStyles.includes("@font-face {\n            font-family: 'Noto Color Emoji';"), 'Must declare offline @font-face for Noto Color Emoji');
     assert.ok(offlineStyles.includes("vscode-webview-resource://assets/fonts/NotoColorEmoji.ttf"), 'Noto Color Emoji @font-face must point to bundled URI');
     console.log('✓ 100% offline font asset bundling and local @font-face loading verified.');
+
+    // Test 9: Dual-theme Shiki switching & custom light/dark code block styling
+    assert.ok(styles.includes('var(--shiki-dark)'), 'Styles must switch Shiki tokens using --shiki-dark in dark mode');
+    assert.ok(styles.includes('color: var(--text-color) !important;'), 'Code blocks must use theme --text-color foreground');
+    assert.ok(html.includes('data-theme-mode="dark"'), 'Dark theme HTML must set data-theme-mode="dark"');
+    const lightPalette = calculateThemePalette({ background: '#FDF6E3', foreground: '#657B83', accent: '#268BD2' });
+    const customLightHtml = buildTabHtml({
+        renderedBody: '<p>Light</p>',
+        theme: 'custom',
+        palette: lightPalette,
+        initialBlockIndex: 0,
+        title: 'Light Custom',
+        hasInitialDoc: true,
+        autoSearch: false,
+        initialQuery: ''
+    });
+    assert.ok(customLightHtml.includes('data-theme-mode="light"'), 'Light custom palette must set data-theme-mode="light"');
+    assert.ok(script.includes("setAttribute('data-theme-mode'"), 'Theme listener must update data-theme-mode dynamically');
+    console.log('✓ Theme-aware code block background, foreground, and Shiki dual-theme switching verified.');
 
     console.log('✓ All Tab View tests passed successfully!\n');
 }

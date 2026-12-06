@@ -48,12 +48,12 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
 };
 
 /**
- * Retrieves or initializes singleton Shiki syntax highlighter instance.
+ * Retrieves or initializes singleton Shiki syntax highlighter instance with dual themes.
  */
 export function getHighlighter(): Promise<Highlighter> {
     if (!highlighterPromise) {
         highlighterPromise = createHighlighter({
-            themes: ['github-dark'],
+            themes: ['github-dark', 'github-light'],
             langs: SUPPORTED_LANGS
         });
     }
@@ -69,8 +69,8 @@ export function normalizeLanguage(langInfo: string): string {
 }
 
 /**
- * Standardized code block HTML generator supporting Shiki syntax highlighting,
- * Mermaid diagrams, and plain text fallback.
+ * Standardized code block HTML generator supporting theme-aware Shiki syntax
+ * highlighting, Mermaid diagrams, and plain text fallback.
  */
 export function renderCodeBlock(raw: string, langInfo: string, highlighter: Highlighter, md: MarkdownItInstance): string {
     const lang = normalizeLanguage(langInfo);
@@ -81,10 +81,16 @@ export function renderCodeBlock(raw: string, langInfo: string, highlighter: High
 
     if (lang) {
         try {
-            const html = highlighter.codeToHtml(raw, {
-                lang: lang,
-                theme: 'github-dark'
-            });
+            const html = highlighter
+                .codeToHtml(raw, {
+                    lang: lang,
+                    themes: {
+                        light: 'github-light',
+                        dark: 'github-dark'
+                    }
+                })
+                .replace(/color:#24292e/gi, 'color:var(--text-color)')
+                .replace(/--shiki-dark:#e1e4e8/gi, '--shiki-dark:var(--text-color)');
             return `<div class="code-block-wrapper code-block-target" data-raw-code="${md.utils.escapeHtml(raw)}">${html}</div>\n`;
         } catch {
             // Fallback to plain code block on unknown/unsupported language
@@ -92,7 +98,7 @@ export function renderCodeBlock(raw: string, langInfo: string, highlighter: High
     }
 
     // Default plain text code block when no language provided or on unknown language
-    return `<div class="code-block-wrapper code-block-target" data-raw-code="${md.utils.escapeHtml(raw)}"><pre class="shiki github-dark" style="background-color:#181518;color:#c7beaf;padding:12px;border:1px solid #282228;overflow-x:auto;"><code>${md.utils.escapeHtml(raw)}</code></pre></div>\n`;
+    return `<div class="code-block-wrapper code-block-target" data-raw-code="${md.utils.escapeHtml(raw)}"><pre class="shiki" tabindex="0"><code>${md.utils.escapeHtml(raw)}</code></pre></div>\n`;
 }
 
 /**

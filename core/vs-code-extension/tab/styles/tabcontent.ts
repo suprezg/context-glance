@@ -168,6 +168,24 @@ export function getContentStyles(): string {
             font-size: 0.88em;
         }
 
+        pre code,
+        pre.shiki code {
+            background: transparent !important;
+            background-color: transparent !important;
+            color: inherit !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
+            display: block;
+        }
+
+        pre.shiki:focus {
+            outline: none;
+        }
+
         .code-block-wrapper {
             position: relative;
             margin: 14px 0;
@@ -184,9 +202,16 @@ export function getContentStyles(): string {
             margin: 14px 0;
             border: 1px solid var(--border-color);
             background-color: var(--code-bg) !important;
+            color: var(--text-color) !important;
             font-family: var(--cg-mono-font-family);
             font-size: 0.88em;
             line-height: 1.45;
+        }
+
+        body[data-theme="dark"] pre.shiki span[style*="--shiki-dark"],
+        body:not([data-theme="light"]):not([data-theme="custom"]) pre.shiki span[style*="--shiki-dark"],
+        body[data-theme="custom"]:not([data-theme-mode="light"]) pre.shiki span[style*="--shiki-dark"] {
+            color: var(--shiki-dark) !important;
         }
 
         .mermaid {

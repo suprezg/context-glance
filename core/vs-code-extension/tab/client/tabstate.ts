@@ -5,6 +5,7 @@
 
 export interface TabScriptDocOptions {
     theme: string;
+    isLightMode: boolean;
     safeTitle: string;
     initialBlockIndex: number;
     hasInitialDoc: boolean;
@@ -15,6 +16,7 @@ export interface TabScriptDocOptions {
  */
 export function getTabStateScript(options: TabScriptDocOptions): string {
     return `
+        window.__isCustomLight = ${options.isLightMode};
         try {
             if (window.mermaid) {
                 mermaid.parseError = function(err, hash) {
@@ -23,7 +25,7 @@ export function getTabStateScript(options: TabScriptDocOptions): string {
                 mermaid.initialize({
                     startOnLoad: false,
                     suppressErrorRendering: true,
-                    theme: '${options.theme}' === 'light' ? 'default' : 'dark',
+                    theme: ${options.isLightMode} ? 'default' : 'dark',
                     securityLevel: 'loose'
                 });
             }

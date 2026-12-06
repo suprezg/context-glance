@@ -97,9 +97,12 @@ export function getTabMsgListenerScript(): string {
                         if (message.theme === 'custom' && message.customTheme) {
                             applyCustomPalette(message.customTheme);
                             window.__isCustomLight = !message.customTheme.isDark;
+                            document.body.setAttribute('data-theme-mode', message.customTheme.isDark ? 'dark' : 'light');
                         } else {
                             clearCustomPalette();
-                            window.__isCustomLight = (message.theme === 'light');
+                            const isLight = (message.theme === 'light');
+                            window.__isCustomLight = isLight;
+                            document.body.setAttribute('data-theme-mode', isLight ? 'light' : 'dark');
                         }
                         renderMermaid();
                         updateActiveBlock(true);

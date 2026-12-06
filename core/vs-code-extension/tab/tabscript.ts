@@ -13,6 +13,7 @@ import { getTabEventsScript } from './client/tabevents';
 
 export interface TabScriptOptions {
     theme: string;
+    isLightMode?: boolean;
     safeTitle: string;
     initialBlockIndex: number;
     hasInitialDoc: boolean;
@@ -29,6 +30,7 @@ export function buildTabScript(options: TabScriptOptions): string {
     return [
         getTabStateScript({
             theme: options.theme,
+            isLightMode: options.isLightMode ?? (options.theme === 'light'),
             safeTitle: options.safeTitle,
             initialBlockIndex: options.initialBlockIndex,
             hasInitialDoc: options.hasInitialDoc

@@ -31,12 +31,15 @@ export interface TabTemplateOptions {
  */
 export function buildTabHtml(options: TabTemplateOptions): string {
     const safeTitle = (options.title || 'Reference Guide').replace(/["\\]/g, '\\$&');
+    const isLightMode = options.theme === 'light' || (options.theme === 'custom' && !options.palette.isDark);
+    const themeMode = isLightMode ? 'light' : 'dark';
     const styles = buildTabStyles(options.palette, 13.5, {
         interFontUri: options.interFontUri ? options.interFontUri.toString() : undefined,
         emojiFontUri: options.emojiFontUri ? options.emojiFontUri.toString() : undefined
     });
     const script = buildTabScript({
         theme: options.theme,
+        isLightMode,
         safeTitle,
         initialBlockIndex: options.initialBlockIndex,
         hasInitialDoc: options.hasInitialDoc,
@@ -58,7 +61,7 @@ export function buildTabHtml(options: TabTemplateOptions): string {
 ${styles}
     </style>
 </head>
-<body tabindex="0" data-theme="${options.theme}">
+<body tabindex="0" data-theme="${options.theme}" data-theme-mode="${themeMode}">
     <div id="toast" class="toast">Notice</div>
 
     <!-- Multi-Document Top Tab Bar -->
